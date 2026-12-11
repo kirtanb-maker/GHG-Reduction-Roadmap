@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESG Lead · GHG Reduction Dashboard · The Company</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Spectral:wght@500;700&display=swap">
+<style>
+:root{
+  --ink:#000000;--grey:#8C8985;--grey-text:#6F6C68; /* brand grey darkened for small text (4.9:1) */
+  --panel:#F0EEE4;--bg:#FAFAF7;--white:#FFFFFF;
+  --green:#77BB78;--green-l:#A9D6AA;--green-t:#D6EBD6;
+  --blue:#8DBAED;--blue-t:#E8F1FB;
+  --pink:#F8AAB6;--pink-t:#FDE5E9;
+  --yellow:#FCCF61;--yellow-t:#FEF3D6;
+  /* status: brand accent as fill, darker text shade for the word (brand accents are too light for text) */
+  --st-ok:#77BB78;--st-ok-t:#2E6B2F;--st-close:#FCCF61;--st-close-t:#7A5600;--st-risk:#F8AAB6;--st-risk-t:#B3263C;
+  --f-title:'Spectral',Georgia,serif;--f-body:'DM Sans',system-ui,sans-serif;
+  --max:1120px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-weight:400;font-size:15px;line-height:1.55}
+.tc-page{max-width:var(--max);margin:0 auto;padding:32px 56px 56px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--panel)}
+.logo{font-family:var(--f-title);font-weight:500;font-size:22px}
+.meta{font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-text)}
+.label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+h1{font-family:var(--f-title);font-weight:500;font-size:38px;line-height:1.15;margin:32px 0 8px}
+.headline{font-family:var(--f-title);font-weight:500;font-size:24px;line-height:1.35;margin:0 0 36px;max-width:920px}
+.hl{font-weight:700;background:var(--pink-t);padding:0 6px;border-bottom:3px solid var(--pink)}
+.hl.ok{background:var(--green-t);border-bottom-color:var(--green)}
+h3{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:10px;height:10px;background:var(--acc,var(--grey));display:inline-block}
+.finding{font-family:var(--f-title);font-size:19px;font-weight:500;line-height:1.35;margin:0 0 16px}
+section{margin-bottom:40px}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card{background:var(--white);border:1px solid var(--panel);border-radius:6px;padding:22px}
+.kpi{border-top:4px solid var(--sc)}
+.kpi .big{font-family:var(--f-title);font-weight:700;font-size:42px;line-height:1.05;margin:8px 0 2px}
+.kpi .small{font-size:13px;color:var(--grey-text)}
+.bullet{margin-top:16px}
+.bullet svg{width:100%;height:46px;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--grey-text);margin-top:10px}
+.sw{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.toggle{display:inline-flex;gap:8px;margin-bottom:16px}
+.toggle button{font-family:var(--f-body);font-size:13px;font-weight:500;background:var(--white);color:var(--grey-text);border:1px solid rgba(140,137,133,.4);border-radius:999px;padding:5px 16px;cursor:pointer}
+.toggle button:hover{border-color:#000;color:#000}
+.toggle button[aria-pressed="true"]{background:#000;border-color:#000;color:#fff}
+.toggle button:focus-visible,.gap-tile:focus-visible{outline:2px solid #000;outline-offset:2px}
+.gap-tile{all:unset;box-sizing:border-box;display:block;cursor:pointer;background:var(--white);border:1px solid var(--panel);border-top:6px solid var(--c);border-radius:6px;padding:16px 18px}
+.gap-tile:hover{border-color:var(--grey);border-top-color:var(--c)}
+.gap-tile[aria-expanded="true"]{background:var(--ct);border-color:var(--c)}
+.gap-tile .st{color:var(--tc);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.gap-tile .nm{font-family:var(--f-title);font-size:22px;font-weight:500;margin:4px 0 2px}
+.gap-tile .v{font-size:13px;color:var(--ink)}
+.gap-tile .more{font-size:12px;margin-top:8px;text-decoration:underline;color:var(--grey-text)}
+.badge{display:inline-block;background:#000;color:#fff;font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.detail{margin-top:16px;background:var(--white);border:1px solid var(--panel);border-radius:6px;padding:22px}
+.detail[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#000;background:var(--yellow);padding:8px 10px;text-align:left}
+td{padding:8px 10px;border-bottom:1px solid var(--panel)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:nth-child(even) td{background:var(--bg)}
+.stw{font-weight:600}
+svg text{font-family:var(--f-body)}
+.rule{font-size:12px;color:var(--grey-text);margin-top:10px}
+footer{border-top:1px solid var(--panel);padding-top:20px;font-size:12px;color:var(--grey-text);line-height:1.7}
+footer b{font-weight:600;color:#000}
+@media (max-width:860px){.tc-page{padding:20px 16px}.grid-3,.grid-2{grid-template-columns:1fr}h1{font-size:30px}.headline{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="tc-page">
+  <header>
+    <div class="logo">The Company</div>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <h1>GHG Reduction Dashboard</h1>
+  <p class="headline" id="headline"></p>
+
+  <section aria-labelledby="h-gap" style="--acc:var(--pink)">
+    <h3 id="h-gap">Gap analysis 2030 · click a scope for the responsible business</h3>
+    <p class="finding" id="f-gap"></p>
+    <div class="grid-3" id="gaptiles"></div>
+    <div class="detail" id="gapdetail" hidden></div>
+    <p class="rule" id="gaprule"></p>
+  </section>
+
+  <section aria-labelledby="h-actual" style="--acc:var(--green)">
+    <h3 id="h-actual">Actual reduction 2025 vs base 2020</h3>
+    <p class="finding" id="f-actual"></p>
+    <div class="grid-3" id="kpis"></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--green)"></span>Done by 2025</span>
+      <span><span class="sw" style="background:var(--green-l)"></span>Planned 2026–2030</span>
+      <span><span class="sw" style="background:#000;width:2px;border-radius:0"></span>Target 2030</span>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card" aria-labelledby="h-top" style="--acc:var(--blue)">
+      <h3 id="h-top">Top 5 reduction measures</h3>
+      <p class="finding" id="f-top"></p>
+      <div class="toggle" role="group" aria-label="Measure status">
+        <button type="button" data-mode="done" aria-pressed="true">Done</button>
+        <button type="button" data-mode="planned" aria-pressed="false">Planned</button>
+      </div>
+      <div id="topchart"></div>
+      <p class="rule">Same measure name added up across years and businesses. Ties at rank 5 are all shown.</p>
+    </section>
+
+    <section class="card" aria-labelledby="h-s3" style="--acc:var(--yellow)">
+      <h3 id="h-s3">Scope 3 by category · 2020 vs 2025</h3>
+      <p class="finding" id="f-s3"></p>
+      <div id="s3chart"></div>
+      <div id="s3legend"></div>
+    </section>
+  </div>
+
+  <footer id="footer"></footer>
+</div>
+
+<script>
+const DATA = [{"row_type": "measure", "name": "Energy Efficiency", "start_year": "2020", "end_year": "2025", "value_t": "-3000.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Energy Efficiency", "start_year": "2026", "end_year": "2030", "value_t": "-1000.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Energy Attribute Certificates", "start_year": "2028", "end_year": "2028", "value_t": "-5000.0", "scope": "2", "scope3_category": "", "business": "Stores", "status": "planned", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Up/Downsizing", "start_year": "2020", "end_year": "2025", "value_t": "-1000.0", "scope": "1", "scope3_category": "", "business": "Stores", "status": "done", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Electrification Furnace", "start_year": "2029", "end_year": "2029", "value_t": "-800.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Photovoltaics", "start_year": "2024", "end_year": "2024", "value_t": "-600.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Up/Downsizing", "start_year": "2020", "end_year": "2025", "value_t": "-6000.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Energy Attribute Certificates", "start_year": "2022", "end_year": "2022", "value_t": "-9000.0", "scope": "2", "scope3_category": "", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Electric Boiler", "start_year": "2027", "end_year": "2027", "value_t": "-4000.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "5000.0", "scope": "1", "scope3_category": "", "business": "Stores", "status": "", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "65000.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "20000.0", "scope": "2", "scope3_category": "", "business": "Manufacturing", "status": "", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Green Tariffs", "start_year": "2026", "end_year": "2030", "value_t": "-10000.0", "scope": "2", "scope3_category": "", "business": "Stores", "status": "planned", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "CHP shutdown", "start_year": "2021", "end_year": "2021", "value_t": "-500.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "30000.0", "scope": "2", "scope3_category": "", "business": "Stores", "status": "", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Heat Pump", "start_year": "2029", "end_year": "2029", "value_t": "-2200.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Photovoltaics", "start_year": "2029", "end_year": "2029", "value_t": "-1200.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "measure", "name": "Electric Boiler", "start_year": "2023", "end_year": "2023", "value_t": "-2000.0", "scope": "1", "scope3_category": "", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-20 19:30:46.564059+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "120000.0", "scope": "3", "scope3_category": "1 Purchased goods and services", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "12000.0", "scope": "3", "scope3_category": "2 Capital goods", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "9000.0", "scope": "3", "scope3_category": "3 Fuel- and energy-related activities", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "30000.0", "scope": "3", "scope3_category": "4 Upstream transportation and distribution", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "4000.0", "scope": "3", "scope3_category": "5 Waste generated in operations", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "8000.0", "scope": "3", "scope3_category": "6 Business travel", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "7000.0", "scope": "3", "scope3_category": "7 Employee commuting", "business": "Stores", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "3000.0", "scope": "3", "scope3_category": "8 Upstream leased assets", "business": "Stores", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "18000.0", "scope": "3", "scope3_category": "9 Downstream transportation and distribution", "business": "Stores", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "2000.0", "scope": "3", "scope3_category": "10 Processing of sold products", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "6000.0", "scope": "3", "scope3_category": "11 Use of sold products", "business": "Stores", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "5000.0", "scope": "3", "scope3_category": "12 End-of-life treatment of sold products", "business": "Stores", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "3000.0", "scope": "3", "scope3_category": "13 Downstream leased assets", "business": "Stores", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "40000.0", "scope": "3", "scope3_category": "14 Franchises", "business": "Stores", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "base", "name": "", "start_year": "2020", "end_year": "2020", "value_t": "13000.0", "scope": "3", "scope3_category": "15 Investments", "business": "Manufacturing", "status": "", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Supplier Engagement", "start_year": "2020", "end_year": "2025", "value_t": "-20000.0", "scope": "3", "scope3_category": "1 Purchased goods and services", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Recycled Materials", "start_year": "2023", "end_year": "2023", "value_t": "-14950.0", "scope": "3", "scope3_category": "1 Purchased goods and services", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Low-Carbon Capital Goods Procurement", "start_year": "2020", "end_year": "2025", "value_t": "-1200.0", "scope": "3", "scope3_category": "2 Capital goods", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Energy Demand Reduction (WTT/T&D)", "start_year": "2020", "end_year": "2025", "value_t": "-3150.0", "scope": "3", "scope3_category": "3 Fuel- and energy-related activities", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Modal Shift Air to Sea", "start_year": "2022", "end_year": "2022", "value_t": "-12000.0", "scope": "3", "scope3_category": "4 Upstream transportation and distribution", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Waste Reduction & Recycling", "start_year": "2020", "end_year": "2025", "value_t": "-2000.0", "scope": "3", "scope3_category": "5 Waste generated in operations", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Business Travel Policy", "start_year": "2021", "end_year": "2021", "value_t": "-4400.0", "scope": "3", "scope3_category": "6 Business travel", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Employee Mobility Programme", "start_year": "2020", "end_year": "2025", "value_t": "-1400.0", "scope": "3", "scope3_category": "7 Employee commuting", "business": "Stores", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Leased Warehouse Efficiency", "start_year": "2024", "end_year": "2024", "value_t": "-450.0", "scope": "3", "scope3_category": "8 Upstream leased assets", "business": "Stores", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Logistics Optimisation", "start_year": "2024", "end_year": "2024", "value_t": "-4500.0", "scope": "3", "scope3_category": "9 Downstream transportation and distribution", "business": "Stores", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Process Optimisation with B2B Customers", "start_year": "2020", "end_year": "2025", "value_t": "-100.0", "scope": "3", "scope3_category": "10 Processing of sold products", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Energy-Efficient Lighting Products", "start_year": "2022", "end_year": "2022", "value_t": "-600.0", "scope": "3", "scope3_category": "11 Use of sold products", "business": "Stores", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Take-Back Programme", "start_year": "2023", "end_year": "2023", "value_t": "-1000.0", "scope": "3", "scope3_category": "12 End-of-life treatment of sold products", "business": "Stores", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Tenant Efficiency Agreements", "start_year": "2020", "end_year": "2025", "value_t": "-300.0", "scope": "3", "scope3_category": "13 Downstream leased assets", "business": "Stores", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Franchise Store Efficiency", "start_year": "2020", "end_year": "2025", "value_t": "-16000.0", "scope": "3", "scope3_category": "14 Franchises", "business": "Stores", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Portfolio Decarbonisation", "start_year": "2020", "end_year": "2025", "value_t": "-1950.0", "scope": "3", "scope3_category": "15 Investments", "business": "Manufacturing", "status": "done", "updated_at": "2026-11-26 10:05:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Supplier Engagement", "start_year": "2026", "end_year": "2030", "value_t": "-8000.0", "scope": "3", "scope3_category": "1 Purchased goods and services", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Supplier Renewable Energy Programme", "start_year": "2028", "end_year": "2028", "value_t": "-3500.0", "scope": "3", "scope3_category": "1 Purchased goods and services", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Low-Carbon Capital Goods Procurement", "start_year": "2026", "end_year": "2030", "value_t": "-600.0", "scope": "3", "scope3_category": "2 Capital goods", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Energy Demand Reduction (WTT/T&D)", "start_year": "2026", "end_year": "2030", "value_t": "-500.0", "scope": "3", "scope3_category": "3 Fuel- and energy-related activities", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Modal Shift Air to Sea", "start_year": "2027", "end_year": "2027", "value_t": "-2500.0", "scope": "3", "scope3_category": "4 Upstream transportation and distribution", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Low-Emission Freight Carriers", "start_year": "2029", "end_year": "2029", "value_t": "-1500.0", "scope": "3", "scope3_category": "4 Upstream transportation and distribution", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Zero Waste to Landfill", "start_year": "2028", "end_year": "2028", "value_t": "-400.0", "scope": "3", "scope3_category": "5 Waste generated in operations", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Virtual Meetings First", "start_year": "2026", "end_year": "2030", "value_t": "-600.0", "scope": "3", "scope3_category": "6 Business travel", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Employee Mobility Programme", "start_year": "2026", "end_year": "2030", "value_t": "-500.0", "scope": "3", "scope3_category": "7 Employee commuting", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Leased Warehouse Renewable Electricity", "start_year": "2027", "end_year": "2027", "value_t": "-400.0", "scope": "3", "scope3_category": "8 Upstream leased assets", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Electric Last-Mile Delivery", "start_year": "2029", "end_year": "2029", "value_t": "-2000.0", "scope": "3", "scope3_category": "9 Downstream transportation and distribution", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Process Optimisation with B2B Customers", "start_year": "2026", "end_year": "2030", "value_t": "-100.0", "scope": "3", "scope3_category": "10 Processing of sold products", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Energy-Efficient Lighting Products", "start_year": "2028", "end_year": "2028", "value_t": "-400.0", "scope": "3", "scope3_category": "11 Use of sold products", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Packaging Redesign for Recyclability", "start_year": "2027", "end_year": "2027", "value_t": "-600.0", "scope": "3", "scope3_category": "12 End-of-life treatment of sold products", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Green Lease Clauses", "start_year": "2028", "end_year": "2028", "value_t": "-300.0", "scope": "3", "scope3_category": "13 Downstream leased assets", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Franchise Store Efficiency", "start_year": "2026", "end_year": "2030", "value_t": "-3500.0", "scope": "3", "scope3_category": "14 Franchises", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Franchise Green Tariffs", "start_year": "2028", "end_year": "2028", "value_t": "-1500.0", "scope": "3", "scope3_category": "14 Franchises", "business": "Stores", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}, {"row_type": "measure", "name": "Portfolio Decarbonisation", "start_year": "2026", "end_year": "2030", "value_t": "-1100.0", "scope": "3", "scope3_category": "15 Investments", "business": "Manufacturing", "status": "planned", "updated_at": "2026-11-26 10:25:00.000000+00", "deleted_at": ""}];
+const TARGET = 0.50, CLOSE_PTS = 5, BASE_Y = 2020, ACT_Y = 2025, TGT_Y = 2030;
+const rows = DATA.filter(r => !r.deleted_at);
+const BUS = ['Manufacturing','Stores'];
+
+const nf = new Intl.NumberFormat('en-GB',{maximumFractionDigits:0});
+const kt = v => (Math.abs(v)/1000).toFixed(1)+' kt';
+const pct = v => (v<0?'−':v>0?'+':'')+Math.abs(v*100).toFixed(1)+'%';
+const tns = v => (v<0?'−':'')+nf.format(Math.abs(v))+' t';
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function agg(f){
+  let b=0,d=0,p=0;
+  rows.filter(f).forEach(r=>{const v=+r.value_t; if(r.row_type==='base') b+=v; else if(r.status==='done') d+=v; else if(r.status==='planned') p+=v;});
+  const act=b+d, end=act+p, tgt=b*(1-TARGET), gap=end-tgt;
+  return {b,d,p,act,end,tgt,gap,actPct:b?d/b:0,endPct:b?(d+p)/b:0};
+}
+function status(a){
+  if(a.gap<=0.0001) return {k:'ok',w:'On track',i:'✓',c:'var(--st-ok)',t:'var(--st-ok-t)',bg:'var(--green-t)'};
+  if(-a.endPct*100 >= TARGET*100-CLOSE_PTS) return {k:'close',w:'Close',i:'!',c:'var(--st-close)',t:'var(--st-close-t)',bg:'var(--yellow-t)'};
+  return {k:'risk',w:'At risk',i:'✕',c:'var(--st-risk)',t:'var(--st-risk-t)',bg:'var(--pink-t)'};
+}
+const S = {}; [1,2,3].forEach(s=>S[s]=agg(r=>+r.scope===s));
+const ALL = agg(()=>true);
+
+// Meta + headline
+const exp = rows.map(r=>r.updated_at).sort().pop()||'';
+const expDate = exp ? new Date(exp.replace(' ','T').replace(/\+00$/,'Z')).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}) : 'not in the data';
+document.getElementById('meta').textContent = `t CO2e · Base ${BASE_Y} · Actual ${ACT_Y} · Target ${TGT_Y} (−${TARGET*100}%) · Data ${expDate}`;
+const reached = ALL.gap<=0;
+document.getElementById('headline').innerHTML = reached
+  ? `Planned activities ensure target achievement: ${TGT_Y} reaches <span class="hl ok">${pct(ALL.endPct)}</span> against −${TARGET*100}% for all scopes from base ${BASE_Y}.`
+  : `Planned activities fall short of the target: ${TGT_Y} reaches <span class="hl">${pct(ALL.endPct)}</span> against −${TARGET*100}% for all scopes from base ${BASE_Y}, a gap of ${kt(ALL.gap)} CO2e.`;
+
+// KPI tiles
+const best = [1,2,3].reduce((a,s)=>S[s].actPct<S[a].actPct?s:a,1);
+document.getElementById('f-actual').textContent =
+  `All scopes together are down ${Math.abs(ALL.actPct*100).toFixed(1)}% by ${ACT_Y}. Scope ${best} leads at ${pct(S[best].actPct)}.`;
+const SCALE = 0.6; const SC={1:'#77BB78',2:'#8DBAED',3:'#FCCF61'};
+document.getElementById('kpis').innerHTML = [1,2,3].map(s=>{
+  const a=S[s], W=300, x=v=>Math.min(W,Math.abs(v)/SCALE*W);
+  const dw=x(a.actPct), pw=x(a.endPct)-dw, tx=x(TARGET);
+  return `<div class="card kpi" style="--sc:${SC[s]}">
+    <div class="label">Scope ${s}</div>
+    <div class="big">${pct(a.actPct)}</div>
+    <div class="small">${tns(a.d)} · from ${kt(a.b)} to ${kt(a.act)}</div>
+    <div class="bullet"><svg viewBox="0 0 ${W} 46" preserveAspectRatio="none" role="img" aria-label="Scope ${s}: done ${pct(a.actPct)}, with planned ${pct(a.endPct)}, target −${TARGET*100}%">
+      <rect x="0" y="10" width="${W}" height="14" fill="#F0EEE4"/>
+      <rect x="0" y="10" width="${dw}" height="14" fill="#77BB78"><title>Done by ${ACT_Y}: ${pct(a.actPct)}</title></rect>
+      <rect x="${dw}" y="10" width="${pw}" height="14" fill="#A9D6AA"><title>Planned to ${TGT_Y}: ${tns(a.p)}</title></rect>
+      <rect x="${tx-1}" y="4" width="2" height="26" fill="#000"/>
+      <text x="${Math.min(tx,W-2)}" y="42" font-size="10" text-anchor="end" fill="#6F6C68">Target −${TARGET*100}%</text>
+      <text x="0" y="42" font-size="10" fill="#6F6C68">${TGT_Y} with planned: ${pct(a.endPct)}</text>
+    </svg></div>
+  </div>`;}).join('');
+
+// Gap analysis
+function mainBus(f){
+  const g = BUS.map(b=>({b,a:agg(r=>f(r)&&r.business===b)})).filter(x=>x.a.b>0);
+  const pos = g.filter(x=>x.a.gap>0).sort((p,q)=>q.a.gap-p.a.gap);
+  return {g, main: pos[0] ? pos[0].b : null};
+}
+const big = [1,2,3].reduce((a,s)=>S[s].gap>S[a].gap?s:a,1);
+const missing = [1,2,3].filter(s=>S[s].gap>0);
+const mainAll = mainBus(()=>true).main;
+document.getElementById('f-gap').textContent = missing.length
+  ? `${missing.length===3?'All three scopes':missing.map(s=>'Scope '+s).join(' and ')} miss the ${TGT_Y} target with all planned measures. ${mainAll?mainAll+' carries most of the gap.':''}`
+  : `All scopes reach the ${TGT_Y} target with the planned measures.`;
+document.getElementById('gaprule').textContent =
+  `Rule: On track = ${TGT_Y} emissions after all planned measures at or below the target (base × ${1-TARGET}). Close = misses, but within ${CLOSE_PTS} points of −${TARGET*100}%. At risk = misses by more. Each business and category is held to the same −${TARGET*100}%. Gap = emissions ${TGT_Y} − target.`;
+document.getElementById('gaptiles').innerHTML = [1,2,3].map(s=>{
+  const a=S[s], st=status(a), mb=mainBus(r=>+r.scope===s).main;
+  return `<button class="gap-tile" style="--c:${st.c};--tc:${st.t};--ct:${st.bg}" data-scope="${s}" aria-expanded="false" aria-controls="gapdetail">
+    <div class="st">${st.i} ${st.w}${s===big&&a.gap>0?'<span class="badge">Largest gap</span>':''}</div>
+    <div class="nm">Scope ${s}</div>
+    <div class="v">${TGT_Y}: ${pct(a.endPct)} · ${a.gap>0?'gap '+kt(a.gap):'surplus '+kt(-a.gap)}</div>
+    ${mb?`<div class="more">Show responsible business</div>`:''}
+  </button>`;}).join('');
+
+function busBars(g){
+  const max = Math.max(...g.map(x=>Math.max(x.a.gap,0)),1), W=420;
+  return `<svg viewBox="0 0 640 ${g.length*40+10}" style="width:100%;max-width:640px;display:block" role="img" aria-label="Gap by business">
+    ${g.map((x,i)=>{const y=i*40+8, w=Math.max(x.a.gap,0)/max*W, st=status(x.a);
+      return `<text x="0" y="${y+15}" font-size="13">${x.b}</text>
+      <rect x="130" y="${y}" width="${W}" height="22" fill="#F0EEE4"/>
+      <rect x="130" y="${y}" width="${w}" height="22" fill="${x.a.gap>0?'#F8AAB6':'#D6EBD6'}"><title>${x.b}: gap ${kt(x.a.gap)}</title></rect>
+      <text x="${130+w+8}" y="${y+15}" font-size="12">${x.a.gap>0?kt(x.a.gap):'0.0 kt · '+st.w}</text>`;}).join('')}
+  </svg>`;
+}
+function showDetail(s){
+  const d=document.getElementById('gapdetail');
+  if(d.dataset.scope===String(s) && !d.hidden){ d.hidden=true; d.dataset.scope=''; document.querySelectorAll('.gap-tile').forEach(t=>t.setAttribute('aria-expanded','false')); return; }
+  const a=S[s], mb=mainBus(r=>+r.scope===s);
+  const share = mb.main ? mb.g.find(x=>x.b===mb.main).a.gap/a.gap : 0;
+  let html = `<h3>Scope ${s} · responsible business</h3>
+    <p class="finding">${mb.main ? `${mb.main} carries ${kt(mb.g.find(x=>x.b===mb.main).a.gap)} of the ${kt(a.gap)} gap${share<=1?` (${(share*100).toFixed(0)}%)`:''}.` : 'No business misses its share of the target.'}</p>
+    ${busBars(mb.g)}
+    <table style="margin-top:16px"><thead><tr><th>Business</th><th class="n">Base ${BASE_Y}</th><th class="n">Actual ${ACT_Y}</th><th class="n">Planned</th><th class="n">${TGT_Y}</th><th class="n">Gap</th><th>Status</th></tr></thead><tbody>
+    ${mb.g.map(x=>{const st=status(x.a);return `<tr><td>${x.b}</td><td class="n">${kt(x.a.b)}</td><td class="n">${pct(x.a.actPct)}</td><td class="n">${tns(x.a.p)}</td><td class="n">${pct(x.a.endPct)}</td><td class="n">${x.a.gap>0?kt(x.a.gap):'none'}</td><td class="stw" style="color:${st.t}">${st.i} ${st.w}</td></tr>`;}).join('')}
+    </tbody></table>`;
+  if(s===3){
+    const cats=[...new Set(rows.filter(r=>+r.scope===3).map(r=>r.scope3_category))];
+    const under=cats.map(c=>{const a=agg(r=>+r.scope===3&&r.scope3_category===c);
+        const bs=[...new Set(rows.filter(r=>+r.scope===3&&r.scope3_category===c&&r.row_type==='base').map(r=>r.business))];
+        return {c,a,bs};}).filter(x=>x.a.gap>0).sort((p,q)=>q.a.gap-p.a.gap);
+    const ok=cats.length-under.length;
+    html += `<h3 style="margin-top:24px">Underachieving Scope 3 categories (${under.length} of ${cats.length})</h3>
+      <table><thead><tr><th>Category</th><th>Business</th><th class="n">Base ${BASE_Y}</th><th class="n">${TGT_Y} with planned</th><th class="n">Gap</th><th>Status</th></tr></thead><tbody>
+      ${under.map(x=>{const st=status(x.a);return `<tr><td>${esc(x.c)}</td><td>${x.bs.join(', ')}</td><td class="n">${kt(x.a.b)}</td><td class="n">${pct(x.a.endPct)}</td><td class="n">${kt(x.a.gap)}</td><td class="stw" style="color:${st.t}">${st.i} ${st.w}</td></tr>`;}).join('')}
+      </tbody></table><p class="rule">${ok} categories are on track and not listed.</p>`;
+  }
+  d.innerHTML=html; d.hidden=false; d.dataset.scope=String(s);
+  document.querySelectorAll('.gap-tile').forEach(t=>t.setAttribute('aria-expanded', String(+t.dataset.scope===s)));
+}
+document.querySelectorAll('.gap-tile').forEach(t=>t.addEventListener('click',()=>showDetail(+t.dataset.scope)));
+
+// Top 5 measures
+function topMeasures(mode){
+  const m={};
+  rows.filter(r=>r.row_type==='measure'&&r.status===mode).forEach(r=>{
+    const k=r.name; m[k]=m[k]||{name:k,v:0,sc:new Set()}; m[k].v+=+r.value_t; m[k].sc.add(r.scope);});
+  const l=Object.values(m).sort((a,b)=>a.v-b.v);
+  if(l.length<=5) return l;
+  const cut=l[4].v; return l.filter((x,i)=>i<5||x.v===cut);
+}
+function drawTop(mode){
+  const l=topMeasures(mode), max=Math.max(...l.map(x=>-x.v)), W=200, LX=200, H=40;
+  const tot = agg(()=>true)[mode==='done'?'d':'p'], share=l.reduce((s,x)=>s+x.v,0)/tot;
+  document.getElementById('f-top').textContent = `${l[0].name} ${mode==='done'?'delivered':'is planned to deliver'} the most: ${kt(l[0].v)}. The top 5${l.length>5?' (6 with a tie)':''} make up ${(share*100).toFixed(0)}% of all ${mode} reductions.`;
+  document.getElementById('topchart').innerHTML = `<svg viewBox="0 0 470 ${l.length*H+4}" style="width:100%;display:block" role="img" aria-label="Top ${mode} measures">
+    ${l.map((x,i)=>{const y=i*H+4, w=-x.v/max*W;
+      return `<text x="${LX-10}" y="${y+12}" font-size="13.5" text-anchor="end">${esc(x.name.length>26?x.name.slice(0,25)+'…':x.name)}</text>
+      <text x="${LX-10}" y="${y+29}" font-size="11" text-anchor="end" fill="#6F6C68">Scope ${[...x.sc].sort().join(', ')}</text>
+      <rect x="${LX}" y="${y+2}" width="${w}" height="26" fill="${mode==='done'?'#77BB78':'#A9D6AA'}"><title>${esc(x.name)}: ${tns(x.v)}</title></rect>
+      <text x="${LX+w+8}" y="${y+19}" font-size="13.5" font-weight="500">${kt(x.v)}</text>`;}).join('')}
+  </svg>`;
+}
+document.querySelectorAll('.toggle button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.toggle button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); drawTop(b.dataset.mode);}));
+drawTop('done');
+
+// Scope 3 stacked
+(function(){
+  const cats=[...new Set(rows.filter(r=>+r.scope===3).map(r=>r.scope3_category))].map(c=>{
+    const a=agg(r=>+r.scope===3&&r.scope3_category===c); return {c,y20:a.b,y25:a.act};}).sort((a,b)=>b.y20-a.y20);
+  const topC=cats.slice(0,5), rest=cats.slice(5);
+  const segs=[...topC.map(x=>({n:x.c.replace(/^\d+\s/,''),y20:x.y20,y25:x.y25,list:[x.c]})),
+    {n:`Other ${rest.length} categories`,y20:rest.reduce((s,x)=>s+x.y20,0),y25:rest.reduce((s,x)=>s+x.y25,0),list:rest.map(x=>x.c)}];
+  const COL=['#FCCF61','#8DBAED','#77BB78','#F8AAB6','#8C8985','#F0EEE4'], TXT=['#000','#000','#000','#000','#000','#000'];
+  const T20=segs.reduce((s,x)=>s+x.y20,0), T25=segs.reduce((s,x)=>s+x.y25,0);
+  const W=380, X0=46, sc=v=>v/T20*W;
+  const bar=(key,y,label,tot)=>{let x=X0;return `<text x="0" y="${y+24}" font-size="13" font-weight="500">${label}</text>`+
+    segs.map((s,i)=>{const w=sc(s[key]), r=`<rect x="${x}" y="${y}" width="${w}" height="38" fill="${COL[i]}" stroke="#FFFFFF" stroke-width="1"><title>${esc(s.n)} ${label}: ${tns(s[key])}${s.list.length>1?'\n'+s.list.join('\n'):''}</title></rect>`+
+      (w>34?`<text x="${x+w/2}" y="${y+23}" font-size="10.5" text-anchor="middle" fill="${TXT[i]}">${(s[key]/1000).toFixed(0)}</text>`:''); x+=w; return r;}).join('')+
+    `<text x="${x+8}" y="${y+24}" font-size="12.5" font-weight="500">${kt(tot)}</text>`;};
+  document.getElementById('s3chart').innerHTML = `<svg viewBox="0 0 500 110" style="width:100%;display:block" role="img" aria-label="Scope 3 by category 2020 and 2025">
+    ${bar('y20',4,String(BASE_Y),T20)}${bar('y25',58,String(ACT_Y),T25)}</svg>
+    <p class="rule">Segment labels in kt. Hover a segment for exact tonnes.</p>`;
+  const lead=segs[0];
+  document.getElementById('f-s3').textContent = `Scope 3 fell ${Math.abs((T25/T20-1)*100).toFixed(1)}% since ${BASE_Y}. ${lead.n} still makes up ${(lead.y25/T25*100).toFixed(0)}% of it.`;
+  document.getElementById('s3legend').innerHTML = `<table style="margin-top:8px"><thead><tr><th>Category</th><th class="n">${BASE_Y}</th><th class="n">${ACT_Y}</th><th class="n">Change</th></tr></thead><tbody>
+    ${segs.map((s,i)=>`<tr><td><span class="sw" style="background:${COL[i]}"></span>${esc(s.n)}</td><td class="n">${kt(s.y20)}</td><td class="n">${kt(s.y25)}</td><td class="n">${pct(s.y25/s.y20-1)}</td></tr>`).join('')}
+    </tbody></table>`;
+})();
+
+// Footer
+const nb=rows.filter(r=>r.row_type==='base').length, nm=rows.filter(r=>r.row_type==='measure').length;
+document.getElementById('footer').innerHTML = `
+  <b>Source.</b> GHG Reduction Roadmap tool, export of table roadmap_rows (${rows.length} rows: ${nb} base year rows, ${nm} measures; deleted rows excluded). Last row update ${expDate}.<br>
+  <b>Calculation.</b> Actual ${ACT_Y} = base ${BASE_Y} + all done measures. ${TGT_Y} = actual + all planned measures. Target = base × (1 − ${TARGET*100}%), the default of the roadmap tool, applied to every scope, business and category. Gap = ${TGT_Y} − target. Same rules as the roadmap waterfall.<br>
+  <b>Not in the data.</b> Separate targets per scope or business (the common −${TARGET*100}% is used), Scope 2 method (location or market based), measured actuals (the "actual" is base plus completed measures, not an inventory), owners of measures.<br>
+  <b>Colour.</b> The Company brand. Colour meanings match the roadmap waterfall: green = done, light green = planned, pink = gap. Status uses green (on track), yellow (close) and pink (at risk), each with a word and an icon; the status words use darker shades of those accents so they stay readable.`;
+</script>
+</body>
+</html>
